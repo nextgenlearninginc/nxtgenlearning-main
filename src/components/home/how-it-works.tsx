@@ -1,42 +1,41 @@
-import { Section, SectionHeading } from "@/components/shared/section";
-import { RevealGroup, RevealItem } from "@/components/shared/reveal";
 import { howItWorks } from "@/lib/data/content";
 
+/** Four real steps in order, laid out like a page of loose-leaf. */
 export function HowItWorks() {
   return (
-    <Section className="bg-muted/30">
-      <div className="container">
-        <SectionHeading
-          eyebrow="How it works"
-          title="Four steps to your first session"
-          description="Getting started is simple. Most families go from signup to their first class in about a week."
-        />
-
-        <RevealGroup className="relative mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-          {/* Connecting line on large screens */}
-          <div
-            aria-hidden
-            className="absolute left-0 right-0 top-6 hidden h-px bg-gradient-to-r from-transparent via-border to-transparent lg:block"
-          />
+    <section className="py-20 sm:py-28">
+      <div className="container grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+        <div>
+          <h2 className="font-display text-4xl font-bold leading-[1.05] tracking-[-0.015em] sm:text-5xl">
+            Four steps to the first session
+          </h2>
+          <p className="mt-5 max-w-[40ch] text-lg text-muted-foreground">
+            Most families go from signing up to their first session in about a
+            week.
+          </p>
+        </div>
+        <ol className="relative border-t border-rule before:absolute before:inset-y-0 before:left-14 before:w-0.5 before:bg-pen/50 sm:before:left-20">
           {howItWorks.map((step, i) => (
-            <RevealItem key={step.title} className="relative">
-              <div className="flex flex-col items-start gap-4">
-                <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-gradient font-display text-lg font-bold text-white shadow-soft">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="font-display text-lg font-semibold">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {step.description}
-                  </p>
-                </div>
+            <li
+              key={step.title}
+              className="grid grid-cols-[3.5rem_1fr] border-b border-rule sm:grid-cols-[5rem_1fr]"
+            >
+              <span
+                aria-hidden
+                className="pt-5 font-display text-4xl font-extrabold leading-none text-primary sm:text-5xl"
+              >
+                {i + 1}
+              </span>
+              <div className="py-5 pl-5 sm:pl-8">
+                <h3 className="font-display text-2xl font-bold">{step.title}</h3>
+                <p className="mt-1 max-w-[52ch] text-muted-foreground">
+                  {step.description}
+                </p>
               </div>
-            </RevealItem>
+            </li>
           ))}
-        </RevealGroup>
+        </ol>
       </div>
-    </Section>
+    </section>
   );
 }

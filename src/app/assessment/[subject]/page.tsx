@@ -20,8 +20,8 @@ export async function generateMetadata({
   const { subject } = await params;
   const label = subject === "math" ? "Math" : "English";
   return {
-    title: `${label} Assessment`,
-    description: `Take the free 15-question ${label} placement assessment and find your learning level.`,
+    title: `${label} Practice Check`,
+    description: `A free, optional 15-question ${label} practice check that shows which level fits.`,
   };
 }
 
@@ -37,9 +37,8 @@ export default async function AssessmentSubjectPage({
   const questions = subject === "math" ? mathQuestions : englishQuestions;
 
   return (
-    <section className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-soft-radial" />
-      <div className="container relative py-16 sm:py-20">
+    <section className="py-10 sm:py-16">
+      <div className="container">
         <AssessmentRunner subject={subject} questions={questions} />
       </div>
     </section>

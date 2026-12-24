@@ -19,7 +19,6 @@ export function ThemeToggle() {
       size="icon"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="rounded-full"
     >
       {/* Render a stable icon until mounted to avoid hydration mismatch. */}
       {mounted && isDark ? (

@@ -3,47 +3,33 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/site";
 
+/** Three steps going up: the level staircase in miniature. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <span
-      className={cn(
-        "relative inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-brand-gradient shadow-soft",
-        className
-      )}
+    <svg
+      viewBox="0 0 36 36"
+      className={cn("h-9 w-9 shrink-0", className)}
       aria-hidden="true"
     >
-      {/* Ascending bars = the skill-level ladder motif, in miniature. */}
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
-        <rect x="3" y="14" width="4" height="7" rx="1.2" fill="white" fillOpacity="0.7" />
-        <rect x="10" y="9" width="4" height="12" rx="1.2" fill="white" fillOpacity="0.85" />
-        <rect x="17" y="4" width="4" height="17" rx="1.2" fill="white" />
-      </svg>
-    </span>
+      <rect width="36" height="36" rx="7" fill="#1a3dd1" />
+      <path d="M7 21h7.4v8H7z" fill="#fff" fillOpacity=".55" />
+      <path d="M14.4 14.5h7.2V29h-7.2z" fill="#fff" />
+      <path d="M21.6 7H29v22h-7.4z" fill="#ffc929" />
+    </svg>
   );
 }
 
-export function Logo({
-  className,
-  withText = true,
-}: {
-  className?: string;
-  withText?: boolean;
-}) {
+export function Logo({ className }: { className?: string }) {
   return (
     <Link
       href="/"
-      className={cn(
-        "group inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-        className
-      )}
+      className={cn("inline-flex items-center gap-2.5 rounded-md", className)}
       aria-label={`${siteConfig.name} home`}
     >
-      <LogoMark className="transition-transform duration-300 group-hover:-rotate-6" />
-      {withText ? (
-        <span className="font-display text-lg font-bold tracking-tight">
-          NextGen<span className="text-primary"> Learning</span>
-        </span>
-      ) : null}
+      <LogoMark />
+      <span className="font-display text-xl font-bold leading-none tracking-[-0.01em]">
+        NextGen <span className="max-[359px]:hidden">Learning</span>
+      </span>
     </Link>
   );
 }

@@ -2,20 +2,20 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import {
-  CheckCircle2,
-  Loader2,
-  Send,
-  Upload,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Field,
+  FieldError,
+  SubmitError,
+  focusFirstError,
+} from "@/components/forms/field";
 import { submitVolunteer } from "@/lib/services";
+import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { VolunteerPayload } from "@/types";
 
@@ -31,31 +31,25 @@ const empty: VolunteerPayload = {
   experience: "",
   availability: "",
   motivation: "",
+  // There is no file storage yet, so the form doesn't offer an upload.
+  // Applicants are asked to bring a resume to the follow-up email instead.
   resumeFileName: "",
 };
 
-const emailish = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export function VolunteerForm() {
-  const reduce = useReducedMotion();
   const [form, setForm] = React.useState<VolunteerPayload>(empty);
   const [email, setEmail] = React.useState("");
   const [errors, setErrors] = React.useState<Record<string, string>>({});
-  const [status, setStatus] = React.useState<
-    "idle" | "submitting" | "success" | "error"
-  >("idle");
+  const [status, setStatus] = React.useState<"idle" | "submitting" | "success">("idle");
+  const [serverError, setServerError] = React.useState("");
+  const top = React.useRef<HTMLDivElement>(null);
 
-  const set = <K extends keyof VolunteerPayload>(
-    key: K,
-    value: VolunteerPayload[K]
-  ) => {
+  const clear = (key: string) =>
+    setErrors(({ [key]: _cleared, ...rest }) => rest);
+
+  const set = <K extends keyof VolunteerPayload>(key: K, value: VolunteerPayload[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
-    setErrors((e) => {
-      if (!e[key as string]) return e;
-      const n = { ...e };
-      delete n[key as string];
-      return n;
-    });
+    clear(key);
   };
 
   function toggleSubject(s: string) {
@@ -69,308 +63,195 @@ export function VolunteerForm() {
 
   function validate() {
     const e: Record<string, string> = {};
-    if (!form.fullName.trim()) e.fullName = "Required";
-    if (!email.trim()) e.email = "Required";
-    else if (!emailish.test(email)) e.email = "Enter a valid email";
-    if (!form.age.trim()) e.age = "Required";
+    if (!form.fullName.trim()) e.fullName = "Enter your full name";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+      e.email = "Enter your email, like name@example.com";
+    if (!form.age.trim()) e.age = "Enter your age";
     if (!form.university.trim() && !form.school.trim())
-      e.school = "Tell us your school or university";
-    if (form.subjects.length === 0) e.subjects = "Pick at least one subject";
-    if (!form.motivation.trim()) e.motivation = "Required";
+      e.school = "Enter your high school or your university";
+    if (form.subjects.length === 0) e.subjects = "Choose at least one subject";
+    if (!form.motivation.trim()) e.motivation = "Tell us why you'd like to volunteer";
     setErrors(e);
     return Object.keys(e).length === 0;
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!validate()) return;
+  async function handleSubmit(evt: React.FormEvent<HTMLFormElement>) {
+    evt.preventDefault();
+    const el = evt.currentTarget;
+    setServerError("");
+    if (!validate()) return focusFirstError(el);
     setStatus("submitting");
-    const res = await submitVolunteer({ ...form, email });
+    const res = await submitVolunteer({ ...form, email: email.trim() });
     if (res.ok) {
       setStatus("success");
-      if (typeof window !== "undefined")
-        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      requestAnimationFrame(() => top.current?.scrollIntoView({ block: "center" }));
     } else {
-      setStatus("error");
+      setServerError(res.error);
+      setStatus("idle");
     }
   }
 
   if (status === "success") {
     return (
-      <motion.div
-        {...(reduce
-          ? {}
-          : {
-              initial: { opacity: 0, scale: 0.96 },
-              animate: { opacity: 1, scale: 1 },
-              transition: { duration: 0.4, ease: "easeOut" },
-            })}
-        className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft"
-      >
-        <div className="bg-brand-gradient p-10 text-center text-white">
-          <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white/15 backdrop-blur">
-            <CheckCircle2 className="h-8 w-8" />
-          </span>
-          <h2 className="mt-5 font-display text-3xl font-bold">
-            Application received!
-          </h2>
-          <p className="mt-2 text-white/85">Thank you, {form.fullName}.</p>
-        </div>
-        <div className="p-8 text-center sm:p-10">
-          <p className="leading-relaxed text-muted-foreground">
-            Our volunteer team will review your application and reach out at{" "}
-            <span className="font-medium text-foreground">{email}</span> with
-            next steps, including a short onboarding call.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Button asChild variant="gradient" size="lg">
-              <Link href="/">Back to home</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/faq">Read the FAQ</Link>
-            </Button>
-          </div>
-        </div>
-      </motion.div>
+      <div ref={top} role="status" className="self-start border-t-4 border-secondary bg-card p-6 sm:p-8">
+        <h3 className="font-display text-3xl font-bold">Application received</h3>
+        <p className="mt-2 max-w-[52ch] text-lg text-muted-foreground">
+          Thank you, {form.fullName.trim()}. We&apos;ll read it and email{" "}
+          <span className="font-semibold text-foreground">{email.trim()}</span> with
+          next steps, including a short onboarding call. If you have a resume,
+          just attach it to your reply.
+        </p>
+        <Button asChild variant="outline" className="mt-6">
+          <Link href="/">Back to the homepage</Link>
+        </Button>
+      </div>
     );
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className="rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-8"
-    >
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <VField
-            label="Full name"
-            id="fullName"
-            value={form.fullName}
-            onChange={(v) => set("fullName", v)}
-            error={errors.fullName}
-            autoComplete="name"
-          />
-        </div>
-        <VField
-          label="Email"
-          id="v-email"
-          type="email"
-          value={email}
-          onChange={setEmail}
-          error={errors.email}
-          autoComplete="email"
-          placeholder="you@example.com"
-        />
-        <VField
-          label="Age"
-          id="v-age"
-          type="number"
-          value={form.age}
-          onChange={(v) => set("age", v)}
-          error={errors.age}
-          placeholder="e.g. 17"
-        />
-        <VField
-          label="High school"
-          id="v-school"
-          value={form.school}
-          onChange={(v) => set("school", v)}
-          error={errors.school}
-        />
-        <VField
-          label="University (if applicable)"
-          id="v-university"
-          value={form.university}
-          onChange={(v) => set("university", v)}
-        />
-        <VField
-          label="Current grade / year"
-          id="v-grade"
-          value={form.grade}
-          onChange={(v) => set("grade", v)}
-          placeholder="e.g. Grade 12 or 1st year"
-        />
+    <form onSubmit={handleSubmit} noValidate className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
+      <Field
+        className="sm:col-span-2"
+        label="Full name"
+        id="fullName"
+        value={form.fullName}
+        onChange={(v) => set("fullName", v)}
+        error={errors.fullName}
+        autoComplete="name"
+      />
+      <Field
+        label="Email"
+        id="v-email"
+        type="email"
+        inputMode="email"
+        value={email}
+        onChange={(v) => {
+          setEmail(v);
+          clear("email");
+        }}
+        error={errors.email}
+        autoComplete="email"
+      />
+      <Field
+        label="Age"
+        id="v-age"
+        inputMode="numeric"
+        maxLength={3}
+        value={form.age}
+        onChange={(v) => set("age", v.replace(/\D/g, ""))}
+        error={errors.age}
+      />
+      <Field
+        label="High school"
+        id="v-school"
+        value={form.school}
+        onChange={(v) => set("school", v)}
+        error={errors.school}
+      />
+      <Field
+        label="University (if you're there now)"
+        id="v-university"
+        value={form.university}
+        onChange={(v) => {
+          set("university", v);
+          clear("school");
+        }}
+      />
+      <Field
+        label="Current grade or year"
+        id="v-grade"
+        value={form.grade}
+        onChange={(v) => set("grade", v)}
+        placeholder="Grade 12, or 1st year"
+      />
+      <Field
+        label="When you're free (optional)"
+        id="v-availability"
+        value={form.availability}
+        onChange={(v) => set("availability", v)}
+        placeholder="Weekday evenings"
+      />
 
-        <div className="space-y-2 sm:col-span-2">
-          <Label>Subjects you can tutor</Label>
-          <div className="flex flex-wrap gap-3">
-            {SUBJECTS.map((s) => {
-              const on = form.subjects.includes(s);
-              return (
-                <label
-                  key={s}
-                  className={cn(
-                    "flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors",
-                    on
-                      ? "border-primary bg-primary/5"
-                      : "border-border hover:bg-muted/50"
-                  )}
-                >
-                  <Checkbox
-                    checked={on}
-                    onCheckedChange={() => toggleSubject(s)}
-                  />
-                  {s}
-                </label>
-              );
-            })}
+      <fieldset className="sm:col-span-2" aria-describedby={errors.subjects ? "subjects-error" : undefined}>
+        <legend className="mb-1.5 font-semibold leading-snug">What can you tutor?</legend>
+        <div className="flex flex-wrap gap-3">
+          {SUBJECTS.map((s) => {
+            const on = form.subjects.includes(s);
+            return (
+              <label
+                key={s}
+                className={cn(
+                  "flex h-12 cursor-pointer items-center gap-3 rounded-md border bg-card px-4 font-semibold transition-colors",
+                  on ? "border-primary bg-accent" : "border-input hover:border-foreground/60",
+                  errors.subjects && "border-destructive"
+                )}
+              >
+                <Checkbox
+                  checked={on}
+                  onCheckedChange={() => toggleSubject(s)}
+                  aria-invalid={Boolean(errors.subjects)}
+                />
+                {s}
+              </label>
+            );
+          })}
+        </div>
+        {errors.subjects ? (
+          <div className="mt-1.5">
+            <FieldError id="subjects-error">{errors.subjects}</FieldError>
           </div>
-          {errors.subjects ? (
-            <p className="text-xs text-destructive">{errors.subjects}</p>
-          ) : null}
-        </div>
+        ) : null}
+      </fieldset>
 
-        <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="v-experience">Relevant experience (optional)</Label>
-          <Textarea
-            id="v-experience"
-            value={form.experience}
-            onChange={(e) => set("experience", e.target.value)}
-            placeholder="Tutoring, mentoring, clubs, teaching younger students\u2026"
-            rows={3}
-          />
-        </div>
-
-        <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="v-availability">Availability (optional)</Label>
-          <Input
-            id="v-availability"
-            value={form.availability}
-            onChange={(e) => set("availability", e.target.value)}
-            placeholder="e.g. Weekday evenings, weekend mornings"
-          />
-        </div>
-
-        <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="v-motivation">Why do you want to volunteer?</Label>
-          <Textarea
-            id="v-motivation"
-            value={form.motivation}
-            onChange={(e) => set("motivation", e.target.value)}
-            placeholder="Tell us what draws you to tutoring with NextGen Learning."
-            rows={4}
-            aria-invalid={Boolean(errors.motivation)}
-          />
-          {errors.motivation ? (
-            <p className="text-xs text-destructive">{errors.motivation}</p>
-          ) : null}
-        </div>
-
-        {/* Resume upload placeholder */}
-        <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="v-resume">Resume (optional)</Label>
-          <label
-            htmlFor="v-resume"
-            className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-border bg-muted/30 p-4 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:bg-muted/50"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Upload className="h-5 w-5" />
-            </span>
-            <span>
-              {form.resumeFileName ? (
-                <span className="font-medium text-foreground">
-                  {form.resumeFileName}
-                </span>
-              ) : (
-                <>
-                  <span className="font-medium text-foreground">
-                    Click to upload
-                  </span>{" "}
-                  or drag a PDF (max 5MB)
-                </>
-              )}
-            </span>
-            <input
-              id="v-resume"
-              type="file"
-              accept=".pdf,.doc,.docx"
-              className="sr-only"
-              onChange={(e) =>
-                set("resumeFileName", e.target.files?.[0]?.name ?? "")
-              }
-            />
-          </label>
-          <p className="text-xs text-muted-foreground">
-            Upload is a placeholder in this build — wire it to storage
-            (e.g. Supabase Storage) when the backend is added.
-          </p>
-        </div>
+      <div className="space-y-1.5 sm:col-span-2">
+        <Label htmlFor="v-motivation">Why do you want to volunteer?</Label>
+        <Textarea
+          id="v-motivation"
+          value={form.motivation}
+          onChange={(e) => set("motivation", e.target.value)}
+          rows={4}
+          aria-invalid={Boolean(errors.motivation)}
+          aria-describedby={errors.motivation ? "motivation-error" : undefined}
+        />
+        {errors.motivation ? (
+          <FieldError id="motivation-error">{errors.motivation}</FieldError>
+        ) : null}
       </div>
 
-      <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-        If you are under 18, please make sure a parent or guardian is aware
-        that you are applying to volunteer with us. We use the information
-        above only to review your application and, if you are accepted, to
-        coordinate tutoring sessions — see our{" "}
-        <Link href="/privacy" className="underline underline-offset-2">
-          Privacy Policy
-        </Link>
-        .
-      </p>
+      <div className="space-y-1.5 sm:col-span-2">
+        <Label htmlFor="v-experience">Anything you&apos;ve done like this before? (optional)</Label>
+        <Textarea
+          id="v-experience"
+          value={form.experience}
+          onChange={(e) => set("experience", e.target.value)}
+          placeholder="Tutoring, mentoring, clubs, helping younger students"
+          rows={3}
+        />
+      </div>
 
-      {status === "error" ? (
-        <p className="mt-4 text-sm text-destructive">
-          Something went wrong. Please try again in a moment.
+      <div className="space-y-5 sm:col-span-2">
+        <p className="text-muted-foreground">
+          If you&apos;re under 18, make sure a parent or guardian knows
+          you&apos;re applying. We use this information to review your
+          application and, if you&apos;re accepted, to coordinate sessions. See
+          our{" "}
+          <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+            privacy policy
+          </Link>
+          .
         </p>
-      ) : null}
-
-      <Button
-        type="submit"
-        variant="gradient"
-        size="lg"
-        className="mt-8 w-full"
-        disabled={status === "submitting"}
-      >
-        {status === "submitting" ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Submitting…
-          </>
-        ) : (
-          <>
-            <Send className="h-4 w-4" />
-            Submit application
-          </>
-        )}
-      </Button>
+        {serverError ? <SubmitError message={serverError} email={siteConfig.email} /> : null}
+        <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={status === "submitting"}>
+          {status === "submitting" ? (
+            <>
+              <Loader2 className="animate-spin" />
+              Sending
+            </>
+          ) : (
+            "Send application"
+          )}
+        </Button>
+      </div>
     </form>
-  );
-}
-
-function VField({
-  label,
-  id,
-  value,
-  onChange,
-  error,
-  type = "text",
-  placeholder,
-  autoComplete,
-}: {
-  label: string;
-  id: string;
-  value: string;
-  onChange: (v: string) => void;
-  error?: string;
-  type?: string;
-  placeholder?: string;
-  autoComplete?: string;
-}) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Input
-        id={id}
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        aria-invalid={Boolean(error)}
-        className={cn(error && "border-destructive focus-visible:ring-destructive")}
-      />
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
-    </div>
   );
 }

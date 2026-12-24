@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
 
-import { PageHeader } from "@/components/shared/page-header";
-import { Reveal } from "@/components/shared/reveal";
-import { siteConfig } from "@/lib/site";
+import { LegalPage, type LegalSection } from "@/components/shared/legal-page";
 
+// This text started as a template. Have someone qualified review it.
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
     "How NextGen Learning collects, uses, and protects the information of students, guardians, and volunteers.",
 };
 
-const sections: { heading: string; body: string[] }[] = [
+const sections: LegalSection[] = [
   {
     heading: "1. Introduction",
     body: [
-      "NextGen Learning (“we”, “us”, or “our”) is a nonprofit organization that provides free online Math and English tutoring. This Privacy Policy explains what information we collect, why we collect it, and the choices you have. Because we work with minors, we take privacy seriously and collect only what we need to run our programs.",
+      "NextGen Learning (“we”, “us”, or “our”) is a student-run initiative that provides free online Math and English tutoring. This Privacy Policy explains what information we collect, why we collect it, and the choices you have. Because we work with minors, we take privacy seriously and collect only what we need to run our programs.",
     ],
   },
   {
@@ -69,57 +68,11 @@ const sections: { heading: string; body: string[] }[] = [
 
 export default function PrivacyPage() {
   return (
-    <>
-      <PageHeader
-        eyebrow="Legal"
-        title="Privacy Policy"
-        description="Your trust matters to us. Here’s a plain-language summary of how we handle information for students, guardians, and volunteers."
-      />
-
-      <section className="pb-24">
-        <div className="container">
-          <Reveal className="mx-auto max-w-3xl">
-            <p className="text-sm text-muted-foreground">
-              Last updated: January 1, 2026
-            </p>
-
-            <div className="mt-10 space-y-10">
-              {sections.map((section) => (
-                <div key={section.heading}>
-                  <h2 className="font-display text-xl font-bold tracking-tight">
-                    {section.heading}
-                  </h2>
-                  <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-muted-foreground">
-                    {section.body.map((paragraph, i) => (
-                      <p key={i}>{paragraph}</p>
-                    ))}
-                  </div>
-                </div>
-              ))}
-
-              <div className="rounded-2xl border border-border bg-muted/40 p-6">
-                <h2 className="font-display text-lg font-bold">Contact Us</h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Questions about this policy or a privacy request? Email us at{" "}
-                  <a
-                    href={`mailto:${siteConfig.email}`}
-                    className="font-medium text-primary underline-offset-4 hover:underline"
-                  >
-                    {siteConfig.email}
-                  </a>
-                  .
-                </p>
-              </div>
-
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                This document is provided as a starting template for a nonprofit
-                website and does not constitute legal advice. Please have counsel
-                review it before launch.
-              </p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-    </>
+    <LegalPage
+      title="Privacy policy"
+      description="A plain-language summary of how we handle information about students, guardians and volunteers."
+      updated="December 24, 2026"
+      sections={sections}
+    />
   );
 }

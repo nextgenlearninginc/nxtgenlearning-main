@@ -1,13 +1,3 @@
-import {
-  BookOpen,
-  Calculator,
-  HandHeart,
-  HeartHandshake,
-  Sparkles,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
-
 export type Testimonial = {
   quote: string;
   name: string;
@@ -33,158 +23,142 @@ export const faqs: FaqItem[] = [
   {
     question: "Is tutoring really free?",
     answer:
-      "Yes — 100% free, always. NextGen Learning is volunteer-run. There are no fees, no subscriptions, and no hidden costs for any student or family.",
+      "Yes. NextGen Learning is run by volunteers, so there are no fees, no subscriptions and no hidden costs for any student or family.",
   },
   {
     question: "Who can join?",
     answer:
-      "Elementary and middle school students (roughly ages 6–14) are welcome to join our Math and English programs. Students of any background or ability level can enroll — just sign up and we'll take it from there.",
+      "Students from kindergarten to Grade 8, at any ability level. Sign up and we'll take it from there.",
   },
   {
     question: "How are students grouped?",
     answer:
-      "Students are grouped by skill level, not by age or grade (M1–M5 for Math, E1–E5 for English). We'll help find the right level after you sign up. If you'd like, you can also try our optional free practice check any time for a sense of where your student stands.",
+      "By skill level, not by age or grade. There are five levels in Math (M1 to M5) and five in English (E1 to E5). We help you find the right one after you sign up.",
   },
   {
     question: "How long are sessions?",
     answer:
-      "Sessions run about 45–60 minutes and take place once a week. Students can choose their preferred days during registration, and we do our best to match schedules and time zones.",
+      "About 45 to 60 minutes, once a week. We ask for your preferred days after you sign up and do our best to match schedules.",
   },
   {
-    question: "What platform is used?",
+    question: "What do we need for a session?",
     answer:
-      "Sessions are held online over secure video calls with a shared whiteboard. Students only need a device with a camera, a stable internet connection, and a quiet space. We'll send setup instructions after registration.",
+      "A device with a camera, a stable internet connection and a quiet spot. Sessions run over a video call with a shared whiteboard, and we send setup instructions before the first one.",
   },
   {
-    question: "How do I volunteer?",
+    question: "How do I volunteer as a tutor?",
     answer:
-      "High school and university students can apply through our Volunteer page. After a short application and orientation, you'll be matched with students in your chosen subject and receive lesson resources and support along the way.",
+      "High school and university students can apply on the Volunteer page. After a short application and orientation, we match you with students in your subject and give you lesson resources.",
   },
 ];
-
-export type ProgramTopic = { title: string; description: string };
 
 export type Program = {
   id: "math" | "english";
   name: string;
-  icon: LucideIcon;
   tagline: string;
   description: string;
   topics: string[];
-  levelPrefix: "M" | "E";
 };
 
 export const programs: Program[] = [
   {
     id: "math",
-    name: "Math Program",
-    icon: Calculator,
+    name: "Math",
     tagline: "From counting to quadratics.",
     description:
-      "Structured, level-based math built to close gaps and build genuine confidence — one concept at a time.",
-    topics: [
-      "Arithmetic",
-      "Fractions",
-      "Decimals",
-      "Pre-Algebra",
-      "Algebra",
-      "Geometry",
-    ],
-    levelPrefix: "M",
+      "One concept at a time, in order, so gaps get closed before the next thing is built on top of them.",
+    topics: ["Arithmetic", "Fractions", "Decimals", "Pre-algebra", "Algebra", "Geometry"],
   },
   {
     id: "english",
-    name: "English Program",
-    icon: BookOpen,
+    name: "English",
     tagline: "From first words to first essays.",
     description:
-      "Reading, writing, and language skills taught in small groups so every student is heard and supported.",
-    topics: [
-      "Reading",
-      "Grammar",
-      "Vocabulary",
-      "Writing",
-      "Reading Comprehension",
-      "Essay Skills",
-    ],
-    levelPrefix: "E",
+      "Reading, writing and language skills in groups small enough that every student gets heard.",
+    topics: ["Reading", "Grammar", "Vocabulary", "Writing", "Comprehension", "Essays"],
   },
 ];
 
-export type ValueItem = {
-  title: string;
-  description: string;
-  icon: LucideIcon;
-};
+export type ValueItem = { title: string; description: string };
 
 export const coreValues: ValueItem[] = [
   {
     title: "Accessibility",
-    description:
-      "Great education shouldn't depend on a family's budget. Everything we offer is free, online, and open to all.",
-    icon: HeartHandshake,
+    description: "Good teaching shouldn't depend on a family's budget. Everything we offer is free and online.",
   },
   {
     title: "Community",
-    description:
-      "Learning happens best together. Small groups build belonging, friendship, and shared momentum.",
-    icon: Users,
+    description: "Small groups mean students learn alongside others who are working on the same things.",
   },
   {
     title: "Growth",
-    description:
-      "We meet students where they are and help them climb — celebrating progress at every level.",
-    icon: Sparkles,
+    description: "We start where a student actually is and help them climb from there.",
   },
   {
     title: "Confidence",
-    description:
-      "Real confidence comes from real understanding. We teach the 'why', not just the answer.",
-    icon: BookOpen,
+    description: "It comes from understanding. We teach why an answer works, as well as how to get it.",
   },
   {
-    title: "Volunteerism",
-    description:
-      "Our tutors give their time because they believe in the mission — and grow as leaders in return.",
-    icon: HandHeart,
+    title: "Volunteering",
+    description: "Our tutors give their time because they want to, and they grow as leaders by doing it.",
   },
 ];
 
-export type Stat = { value: number; suffix: string; label: string };
+export type Fact = { term: string; value: string; detail: string };
 
-// IMPORTANT — LEGAL: do not put invented numbers here (e.g. "500+ students
-// helped") before they are true and you can back them up. Advertising made-up
-// metrics is a deceptive-advertising risk. The values below are things that
-// are true by design on day one, not counts that need evidence. Replace with
-// real, verifiable figures once you have a track record.
-export const stats: Stat[] = [
-  { value: 100, suffix: "%", label: "Free, Always" },
-  { value: 5, suffix: "", label: "Levels Per Subject" },
-  { value: 2, suffix: "", label: "Subjects: Math & English" },
-  { value: 1, suffix: ":1", label: "Small-Group Focus" },
+// IMPORTANT (LEGAL): keep these to things that are true by design. Don't add
+// counts like "500+ students helped" unless you can back them up.
+export const facts: Fact[] = [
+  {
+    term: "Cost",
+    value: "$0",
+    detail: "No fees, no subscriptions, no trial that runs out.",
+  },
+  {
+    term: "Group size",
+    value: "3 to 5 students",
+    detail: "Small enough that everyone gets to ask their question.",
+  },
+  {
+    term: "Time",
+    value: "45 to 60 minutes a week",
+    detail: "On a day that works for your family.",
+  },
+  {
+    term: "Grades",
+    value: "Kindergarten to Grade 8",
+    detail: "Any ability level, in Math, English or both.",
+  },
+  {
+    term: "Tutors",
+    value: "High school and university students",
+    detail: "Volunteers who learned this material recently enough to remember what was confusing.",
+  },
+  {
+    term: "Place",
+    value: "Online, from home",
+    detail: "A video call with a shared whiteboard. You need a device with a camera.",
+  },
 ];
 
 export type Step = { title: string; description: string };
 
 export const howItWorks: Step[] = [
   {
-    title: "Sign Up",
-    description:
-      "A quick, one-minute signup — just your name, email, and your student's grade. No cost, ever.",
+    title: "Sign up",
+    description: "Your name, your email, your child's first name and grade. It takes about a minute.",
   },
   {
-    title: "We Follow Up",
+    title: "We write back",
     description:
-      "We'll reach out within 1–2 days to learn a bit more and find the right volunteer tutor for your student.",
+      "Within 1 to 2 days we email you to learn what your child needs and find the right tutor.",
   },
   {
-    title: "Pick a Time",
-    description:
-      "Choose a time that works for your family's schedule for the first lesson.",
+    title: "Pick a time",
+    description: "Choose a slot for the first lesson that fits your week.",
   },
   {
-    title: "Attend Weekly Online Sessions",
-    description:
-      "Meet your volunteer tutor each week to learn, practice, and grow — all from home, all for free.",
+    title: "Meet every week",
+    description: "Your child joins the call from home and works with their tutor and group.",
   },
 ];

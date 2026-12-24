@@ -2,17 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import {
-  ArrowRight,
-  CalendarCheck,
-  CheckCircle2,
-  Loader2,
-  Sparkles,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -22,20 +14,26 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Field,
+  FieldError,
+  SubmitError,
+  focusFirstError,
+} from "@/components/forms/field";
 import { submitRegistration } from "@/lib/services";
-import { cn } from "@/lib/utils";
+import { siteConfig } from "@/lib/site";
 import type { RegistrationPayload } from "@/types";
 
 const GRADES = [
   "Kindergarten",
-  "1st Grade",
-  "2nd Grade",
-  "3rd Grade",
-  "4th Grade",
-  "5th Grade",
-  "6th Grade",
-  "7th Grade",
-  "8th Grade",
+  "Grade 1",
+  "Grade 2",
+  "Grade 3",
+  "Grade 4",
+  "Grade 5",
+  "Grade 6",
+  "Grade 7",
+  "Grade 8",
 ];
 
 const empty: RegistrationPayload = {
@@ -46,297 +44,195 @@ const empty: RegistrationPayload = {
   agreed: false,
 };
 
-const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
 export function RegistrationForm() {
-  const reduce = useReducedMotion();
-
   const [form, setForm] = React.useState<RegistrationPayload>(empty);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
-  const [status, setStatus] = React.useState<
-    "idle" | "submitting" | "success" | "error"
-  >("idle");
+  const [status, setStatus] = React.useState<"idle" | "submitting" | "success">("idle");
+  const [serverError, setServerError] = React.useState("");
 
   const set = <K extends keyof RegistrationPayload>(
     key: K,
     value: RegistrationPayload[K]
   ) => {
     setForm((f) => ({ ...f, [key]: value }));
-    setErrors((e) => {
-      if (!e[key as string]) return e;
-      const next = { ...e };
-      delete next[key as string];
-      return next;
-    });
+    setErrors(({ [key as string]: _cleared, ...rest }) => rest);
   };
 
   function validate(): boolean {
     const e: Record<string, string> = {};
-    if (!form.parentName.trim()) e.parentName = "Please enter your name";
-    if (!form.email.trim()) e.email = "Please enter your email";
-    else if (!emailOk(form.email)) e.email = "That email doesn't look right";
+    if (!form.parentName.trim()) e.parentName = "Enter your name";
+    if (!form.email.trim()) e.email = "Enter your email";
+    else if (!emailOk(form.email))
+      e.email = "Check your email. It should look like name@example.com";
     if (!form.studentFirstName.trim())
-      e.studentFirstName = "Please enter your student's first name";
-    if (!form.studentGrade) e.studentGrade = "Please select a grade";
-    if (!form.agreed) e.agreed = "Please confirm to continue";
+      e.studentFirstName = "Enter your child's first name";
+    if (!form.studentGrade) e.studentGrade = "Choose a grade";
+    if (!form.agreed) e.agreed = "Tick the box to continue";
     setErrors(e);
     return Object.keys(e).length === 0;
   }
 
-  async function handleSubmit(evt: React.FormEvent) {
+  async function handleSubmit(evt: React.FormEvent<HTMLFormElement>) {
     evt.preventDefault();
-    if (!validate()) return;
+    const el = evt.currentTarget;
+    setServerError("");
+    if (!validate()) return focusFirstError(el);
     setStatus("submitting");
-    const res = await submitRegistration(form);
+    const res = await submitRegistration({ ...form, email: form.email.trim() });
     if (res.ok) {
       setStatus("success");
-      if (typeof window !== "undefined")
-        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      window.scrollTo({ top: 0 });
     } else {
-      setStatus("error");
+      setServerError(res.error);
+      setStatus("idle");
     }
   }
 
-  /* ---------------------------- CONFIRMATION ---------------------------- */
   if (status === "success") {
     return (
-      <div className="mx-auto max-w-lg">
-        <motion.div
-          {...(reduce
-            ? {}
-            : {
-                initial: { opacity: 0, scale: 0.96 },
-                animate: { opacity: 1, scale: 1 },
-                transition: { duration: 0.4, ease: "easeOut" },
-              })}
-          className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft"
-        >
-          <div className="bg-brand-gradient p-10 text-center text-white">
-            <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white/15 backdrop-blur">
-              <CheckCircle2 className="h-8 w-8" />
-            </span>
-            <h1 className="mt-5 font-display text-3xl font-bold sm:text-4xl">
-              You&apos;re signed up!
-            </h1>
-            <p className="mt-2 text-white/85">
-              Welcome to NextGen Learning, {form.parentName.split(" ")[0]}.
-            </p>
-          </div>
-
-          <div className="p-8 sm:p-10">
-            <div className="rounded-2xl border border-border bg-muted/40 p-5">
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <CalendarCheck className="h-5 w-5" />
-                </span>
-                <div>
-                  <h2 className="font-display text-lg font-bold">
-                    Next: pick a time for your first lesson
-                  </h2>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                    We&apos;ll email{" "}
-                    <span className="font-medium text-foreground">
-                      {form.email}
-                    </span>{" "}
-                    within 1–2 days with a few scheduling options for{" "}
-                    {form.studentFirstName}&apos;s first lesson. We&apos;ll
-                    also ask a couple of quick questions then — like subject
-                    focus and availability — so signup could stay short.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-              <Sparkles className="mx-auto mb-1.5 h-4 w-4 text-secondary" />
-              Curious where {form.studentFirstName} stands right now?{" "}
-              <Link
-                href="/assessment"
-                className="font-medium text-primary underline-offset-4 hover:underline"
-              >
-                Try our free practice check
-              </Link>{" "}
-              — totally optional, any time.
-            </div>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-              <Button asChild variant="gradient" size="lg">
-                <Link href="/">Back to home</Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link href="/faq">Read the FAQ</Link>
-              </Button>
-            </div>
-          </div>
-        </motion.div>
+      <div className="max-w-3xl" role="status">
+        <h1 className="font-display text-5xl font-extrabold leading-none tracking-[-0.02em] sm:text-7xl">
+          {form.studentFirstName.trim()} is signed up
+        </h1>
+        <p className="mt-6 max-w-[54ch] text-xl">
+          Thanks, {form.parentName.trim().split(" ")[0]}. Within 1 to 2 days
+          we&apos;ll email <strong className="font-semibold">{form.email.trim()}</strong>{" "}
+          with a few times for the first lesson. We&apos;ll also ask which
+          subject to focus on.
+        </p>
+        <p className="mt-4 max-w-[54ch] text-muted-foreground">
+          If you don&apos;t see it, check your spam folder or write to{" "}
+          <a href={`mailto:${siteConfig.email}`} className="link">
+            {siteConfig.email}
+          </a>
+          .
+        </p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Button asChild size="lg">
+            <Link href="/faq">Read common questions</Link>
+          </Button>
+          <Button asChild variant="outline" size="lg">
+            <Link href="/">Back to the homepage</Link>
+          </Button>
+        </div>
       </div>
     );
   }
 
-  /* ------------------------------- FORM ------------------------------- */
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className="mx-auto max-w-lg rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-8"
-    >
-      <div className="grid gap-5">
+    <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+      <div>
+        <h1 className="font-display text-[2.75rem] font-extrabold leading-none tracking-[-0.02em] sm:text-6xl">
+          Sign up your child
+        </h1>
+        <p className="mt-4 max-w-[42ch] text-lg text-muted-foreground sm:mt-6 sm:text-xl">
+          Five quick things, about a minute. It&apos;s free and stays free.
+        </p>
+        <div className="mt-10 hidden max-w-[44ch] border-t-2 border-foreground pt-5 lg:block">
+          <h2 className="font-display text-2xl font-bold">What happens next</h2>
+          <p className="mt-2 text-lg text-muted-foreground">
+            We email you within 1 to 2 days to ask what your child needs and
+            set a time for the first lesson. Nothing is booked until you agree
+            to it.
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} noValidate className="grid max-w-xl gap-5">
         <Field
-          label="Parent/guardian name"
+          label="Your name"
           id="parentName"
           value={form.parentName}
           onChange={(v) => set("parentName", v)}
           error={errors.parentName}
           autoComplete="name"
-          placeholder="Jane Smith"
         />
         <Field
-          label="Email"
+          label="Your email"
           id="email"
           type="email"
+          inputMode="email"
           value={form.email}
           onChange={(v) => set("email", v)}
           error={errors.email}
           autoComplete="email"
-          placeholder="you@example.com"
         />
-        <Field
-          label="Student first name"
-          id="studentFirstName"
-          value={form.studentFirstName}
-          onChange={(v) => set("studentFirstName", v)}
-          error={errors.studentFirstName}
-          autoComplete="given-name"
-          placeholder="Alex"
-        />
-
-        <div className="space-y-2">
-          <Label htmlFor="studentGrade">Student grade</Label>
-          <Select
-            value={form.studentGrade}
-            onValueChange={(v) => set("studentGrade", v)}
-          >
-            <SelectTrigger id="studentGrade" className="h-14 text-base">
-              <SelectValue placeholder="Select a grade" />
-            </SelectTrigger>
-            <SelectContent>
-              {GRADES.map((g) => (
-                <SelectItem key={g} value={g}>
-                  {g}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {errors.studentGrade ? (
-            <p className="text-xs text-destructive">{errors.studentGrade}</p>
-          ) : null}
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field
+            label="Child's first name"
+            id="studentFirstName"
+            value={form.studentFirstName}
+            onChange={(v) => set("studentFirstName", v)}
+            error={errors.studentFirstName}
+            autoComplete="off"
+          />
+          <div className="space-y-1.5">
+            <Label htmlFor="studentGrade">Child&apos;s grade</Label>
+            <Select
+              value={form.studentGrade}
+              onValueChange={(v) => set("studentGrade", v)}
+            >
+              <SelectTrigger
+                id="studentGrade"
+                aria-invalid={Boolean(errors.studentGrade)}
+                aria-describedby={errors.studentGrade ? "studentGrade-error" : undefined}
+              >
+                <SelectValue placeholder="Choose a grade" />
+              </SelectTrigger>
+              <SelectContent>
+                {GRADES.map((g) => (
+                  <SelectItem key={g} value={g}>
+                    {g}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {errors.studentGrade ? (
+              <FieldError id="studentGrade-error">{errors.studentGrade}</FieldError>
+            ) : null}
+          </div>
         </div>
 
-        <label
-          className={cn(
-            "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors",
-            form.agreed ? "border-secondary bg-secondary/5" : "border-border"
-          )}
-        >
-          <Checkbox
-            checked={form.agreed}
-            onCheckedChange={(v) => set("agreed", Boolean(v))}
-            className="mt-0.5 h-5 w-5"
-          />
-          <span className="text-sm text-muted-foreground">
-            I&apos;m this student&apos;s parent or guardian and I agree to
-            the{" "}
-            <Link
-              href="/terms"
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Terms
-            </Link>{" "}
-            and{" "}
-            <Link
-              href="/privacy"
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Privacy Policy
-            </Link>
-            .
-          </span>
-        </label>
-        {errors.agreed ? (
-          <p className="-mt-3 text-xs text-destructive">{errors.agreed}</p>
-        ) : null}
+        <div className="space-y-1.5">
+          <div className="flex items-start gap-3 py-1">
+            <Checkbox
+              id="agreed"
+              checked={form.agreed}
+              onCheckedChange={(v) => set("agreed", Boolean(v))}
+              aria-invalid={Boolean(errors.agreed)}
+              aria-describedby={errors.agreed ? "agreed-error" : undefined}
+              className="mt-0.5 h-6 w-6 aria-[invalid=true]:border-destructive"
+            />
+            <label htmlFor="agreed" className="cursor-pointer">
+              I&apos;m this child&apos;s parent or guardian, and I agree to the{" "}
+              <Link href="/terms" target="_blank" className="link">
+                terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" target="_blank" className="link">
+                privacy policy
+              </Link>
+              .
+            </label>
+          </div>
+          {errors.agreed ? <FieldError id="agreed-error">{errors.agreed}</FieldError> : null}
+        </div>
 
-        {status === "error" ? (
-          <p className="text-sm text-destructive">
-            Something went wrong submitting your signup. Please try again.
-          </p>
-        ) : null}
+        {serverError ? <SubmitError message={serverError} email={siteConfig.email} /> : null}
 
-        <Button
-          type="submit"
-          variant="gradient"
-          size="lg"
-          className="h-14 w-full text-base"
-          disabled={status === "submitting"}
-        >
+        <Button type="submit" size="lg" className="w-full" disabled={status === "submitting"}>
           {status === "submitting" ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Submitting…
+              <Loader2 className="animate-spin" />
+              Signing up
             </>
           ) : (
-            <>
-              Get started
-              <ArrowRight className="h-4 w-4" />
-            </>
+            "Sign up free"
           )}
         </Button>
-        <p className="text-center text-xs text-muted-foreground">
-          Takes less than a minute. We&apos;ll follow up to schedule your
-          first lesson.
-        </p>
-      </div>
-    </form>
-  );
-}
-
-function Field({
-  label,
-  id,
-  value,
-  onChange,
-  error,
-  type = "text",
-  placeholder,
-  autoComplete,
-}: {
-  label: string;
-  id: string;
-  value: string;
-  onChange: (v: string) => void;
-  error?: string;
-  type?: string;
-  placeholder?: string;
-  autoComplete?: string;
-}) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Input
-        id={id}
-        type={type}
-        inputMode={type === "email" ? "email" : undefined}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        aria-invalid={Boolean(error)}
-        className={cn(
-          "h-14 text-base",
-          error && "border-destructive focus-visible:ring-destructive"
-        )}
-      />
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+      </form>
     </div>
   );
 }

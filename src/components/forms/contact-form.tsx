@@ -1,47 +1,69 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import Link from "next/link";
+import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Field,
+  FieldError,
+  SubmitError,
+  focusFirstError,
+} from "@/components/forms/field";
 import { submitContactMessage } from "@/lib/services";
+import { siteConfig } from "@/lib/site";
 
-type Status = "idle" | "submitting" | "success" | "error";
+const empty = { name: "", email: "", message: "" };
 
 export function ContactForm() {
-  const [status, setStatus] = React.useState<Status>("idle");
-  const [form, setForm] = React.useState({ name: "", email: "", message: "" });
+  const [form, setForm] = React.useState(empty);
+  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [status, setStatus] = React.useState<"idle" | "submitting" | "success">("idle");
+  const [serverError, setServerError] = React.useState("");
 
-  const update = (key: keyof typeof form) => (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const set = (key: keyof typeof form, value: string) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setErrors(({ [key]: _cleared, ...rest }) => rest);
+  };
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleSubmit(evt: React.FormEvent<HTMLFormElement>) {
+    evt.preventDefault();
+    const el = evt.currentTarget;
+    setServerError("");
+    const e: Record<string, string> = {};
+    if (!form.name.trim()) e.name = "Enter your name";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
+      e.email = "Enter your email, like name@example.com";
+    if (!form.message.trim()) e.message = "Write a message";
+    setErrors(e);
+    if (Object.keys(e).length > 0) return focusFirstError(el);
+
     setStatus("submitting");
-    const res = await submitContactMessage(form);
-    setStatus(res.ok ? "success" : "error");
+    const res = await submitContactMessage({ ...form, email: form.email.trim() });
+    if (res.ok) {
+      setStatus("success");
+    } else {
+      setServerError(res.error);
+      setStatus("idle");
+    }
   }
 
   if (status === "success") {
     return (
-      <div className="flex flex-col items-center rounded-2xl border border-secondary/30 bg-secondary/5 p-10 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-secondary/15 text-secondary">
-          <CheckCircle2 className="h-7 w-7" />
-        </span>
-        <h3 className="mt-4 font-display text-xl font-bold">Message sent!</h3>
-        <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-          Thanks for reaching out, {form.name || "friend"}. We'll get back to you
-          within one business day.
+      <div role="status" className="self-start border-t-4 border-secondary bg-muted p-6 sm:p-8">
+        <h2 className="font-display text-3xl font-bold">Message sent</h2>
+        <p className="mt-2 text-lg text-muted-foreground">
+          Thanks, {form.name.trim()}. We&apos;ll reply to {form.email.trim()} within
+          one business day.
         </p>
         <Button
           variant="outline"
           className="mt-6"
           onClick={() => {
-            setForm({ name: "", email: "", message: "" });
+            setForm(empty);
             setStatus("idle");
           }}
         >
@@ -52,73 +74,55 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-      <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
-        <Input
-          id="name"
-          required
-          value={form.name}
-          onChange={update("name")}
-          placeholder="Your name"
-          autoComplete="name"
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          type="email"
-          required
-          value={form.email}
-          onChange={update("email")}
-          placeholder="you@example.com"
-          autoComplete="email"
-        />
-      </div>
-      <div className="space-y-2">
+    <form onSubmit={handleSubmit} className="grid gap-5 self-start" noValidate>
+      <Field
+        label="Your name"
+        id="name"
+        value={form.name}
+        onChange={(v) => set("name", v)}
+        error={errors.name}
+        autoComplete="name"
+      />
+      <Field
+        label="Your email"
+        id="email"
+        type="email"
+        inputMode="email"
+        value={form.email}
+        onChange={(v) => set("email", v)}
+        error={errors.email}
+        autoComplete="email"
+      />
+      <div className="space-y-1.5">
         <Label htmlFor="message">Message</Label>
         <Textarea
           id="message"
-          required
           value={form.message}
-          onChange={update("message")}
-          placeholder="How can we help?"
-          rows={5}
+          onChange={(e) => set("message", e.target.value)}
+          aria-invalid={Boolean(errors.message)}
+          aria-describedby={errors.message ? "message-error" : undefined}
+          rows={6}
         />
+        {errors.message ? <FieldError id="message-error">{errors.message}</FieldError> : null}
       </div>
 
-      {status === "error" ? (
-        <p className="text-sm text-destructive">
-          Something went wrong. Please try again in a moment.
-        </p>
-      ) : null}
+      {serverError ? <SubmitError message={serverError} email={siteConfig.email} /> : null}
 
-      <Button
-        type="submit"
-        variant="gradient"
-        size="lg"
-        className="w-full"
-        disabled={status === "submitting"}
-      >
+      <Button type="submit" size="lg" className="w-full" disabled={status === "submitting"}>
         {status === "submitting" ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Sending…
+            <Loader2 className="animate-spin" />
+            Sending
           </>
         ) : (
-          <>
-            <Send className="h-4 w-4" />
-            Send message
-          </>
+          "Send message"
         )}
       </Button>
-
-      <p className="text-xs leading-relaxed text-muted-foreground">
-        We'll only use your name and email to reply to this message. See our{" "}
-        <a href="/privacy" className="underline underline-offset-2">
-          Privacy Policy
-        </a>
+      <p className="text-base text-muted-foreground">
+        We only use your name and email to reply. See our{" "}
+        <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+          privacy policy
+        </Link>
         .
       </p>
     </form>

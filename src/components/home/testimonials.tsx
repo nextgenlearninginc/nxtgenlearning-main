@@ -1,49 +1,29 @@
-import { Quote } from "lucide-react";
-
-import { Section, SectionHeading } from "@/components/shared/section";
-import { RevealGroup, RevealItem } from "@/components/shared/reveal";
-import { Card } from "@/components/ui/card";
 import { testimonials } from "@/lib/data/content";
 
+/**
+ * Shows nothing until there are real, consented quotes in
+ * src/lib/data/content.ts. See the note there before adding any.
+ */
 export function Testimonials() {
-  // Renders nothing until real, consented testimonials exist. See the
-  // comment in src/lib/data/content.ts before adding any entries.
   if (testimonials.length === 0) return null;
 
   return (
-    <Section>
+    <section className="py-20 sm:py-28">
       <div className="container">
-        <SectionHeading
-          eyebrow="Testimonials"
-          title="Loved by families and volunteers"
-          description="Stories from the students, parents, and tutors who make NextGen Learning what it is."
-        />
-
-        <RevealGroup
-          className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-          stagger={0.08}
-        >
+        <h2 className="font-display text-4xl font-bold tracking-[-0.015em] sm:text-5xl">
+          What families say
+        </h2>
+        <div className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2">
           {testimonials.map((t) => (
-            <RevealItem key={t.name}>
-              <Card className="flex h-full flex-col p-6">
-                <Quote className="h-7 w-7 text-primary/30" />
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-foreground/90">
-                  {t.quote}
-                </p>
-                <div className="mt-5 flex items-center gap-3 border-t border-border pt-4">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-gradient text-sm font-semibold text-white">
-                    {t.initials}
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.role}</p>
-                  </div>
-                </div>
-              </Card>
-            </RevealItem>
+            <figure key={t.name} className="border-t-2 border-foreground pt-6">
+              <blockquote className="text-xl">{t.quote}</blockquote>
+              <figcaption className="mt-4 text-muted-foreground">
+                <span className="font-semibold text-foreground">{t.name}</span>, {t.role}
+              </figcaption>
+            </figure>
           ))}
-        </RevealGroup>
+        </div>
       </div>
-    </Section>
+    </section>
   );
 }

@@ -2,69 +2,89 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens.
+ * The look comes from schoolwork: ballpoint blue, pencil yellow, graph paper
+ * for math, lined paper for English, and a tutor's pen for handwritten notes.
+ */
 @layer base {
   :root {
-    --background: 210 40% 99%;
-    --foreground: 222 47% 11%;
+    --background: 0 0% 100%;
+    --foreground: 230 58% 16%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-
+    --card-foreground: 230 58% 16%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 230 58% 16%;
 
-    /* Brand blue #2563EB */
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
+    /* Ballpoint blue */
+    --primary: 228 78% 46%;
+    --primary-foreground: 0 0% 100%;
 
-    /* Brand emerald #10B981 */
-    --secondary: 160 84% 39%;
+    /* Big blue areas (hero, closing band) */
+    --field: 228 78% 46%;
+
+    /* Pencil yellow, always paired with dark text */
+    --sun: 45 100% 58%;
+    --sun-foreground: 230 58% 16%;
+
+    /* The tutor's pen. Only used for handwritten notes and the margin line. */
+    --pen: 342 82% 44%;
+
+    /* Correct answers and success messages */
+    --secondary: 161 88% 27%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 225 67% 97%;
+    --muted-foreground: 229 21% 38%;
+    --accent: 225 80% 95%;
+    --accent-foreground: 230 58% 16%;
 
-    --accent: 160 84% 95%;
-    --accent-foreground: 160 84% 24%;
+    --destructive: 0 74% 43%;
+    --destructive-foreground: 0 0% 100%;
 
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 210 40% 98%;
+    --border: 226 38% 86%;
+    --input: 227 24% 58%;
+    --rule: 222 82% 92%;
+    --ring: 228 78% 46%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
-
-    --radius: 1rem;
+    --radius: 0.625rem;
   }
 
   .dark {
-    --background: 222 47% 7%;
-    --foreground: 210 40% 98%;
+    --background: 231 52% 9%;
+    --foreground: 225 60% 96%;
 
-    --card: 222 44% 10%;
-    --card-foreground: 210 40% 98%;
+    --card: 230 46% 13%;
+    --card-foreground: 225 60% 96%;
+    --popover: 230 46% 13%;
+    --popover-foreground: 225 60% 96%;
 
-    --popover: 222 44% 10%;
-    --popover-foreground: 210 40% 98%;
+    --primary: 224 100% 77%;
+    --primary-foreground: 231 52% 9%;
 
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
+    --field: 229 62% 30%;
 
-    --secondary: 160 84% 42%;
-    --secondary-foreground: 222 47% 7%;
+    --sun: 45 100% 62%;
+    --sun-foreground: 231 52% 9%;
 
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
+    --pen: 345 100% 80%;
 
-    --accent: 160 60% 16%;
-    --accent-foreground: 160 84% 82%;
+    --secondary: 158 62% 58%;
+    --secondary-foreground: 231 52% 9%;
 
-    --destructive: 0 63% 45%;
-    --destructive-foreground: 210 40% 98%;
+    --muted: 230 44% 15%;
+    --muted-foreground: 226 28% 74%;
+    --accent: 229 42% 22%;
+    --accent-foreground: 225 60% 96%;
 
-    --border: 217 33% 20%;
-    --input: 217 33% 22%;
-    --ring: 217 91% 60%;
+    --destructive: 0 90% 75%;
+    --destructive-foreground: 231 52% 9%;
+
+    --border: 229 34% 25%;
+    --input: 228 24% 48%;
+    --rule: 229 38% 20%;
+    --ring: 45 100% 62%;
   }
 }
 
@@ -80,66 +100,80 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    text-rendering: optimizeLegibility;
   }
 
-  /* Respect users who prefer reduced motion. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.001ms !important;
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.001ms !important;
       scroll-behavior: auto !important;
     }
   }
 
-  /* Visible keyboard focus everywhere. */
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 
+  /* On blue areas the ring has to be yellow to be seen. */
+  .on-field :focus-visible {
+    --tw-ring-color: hsl(var(--sun));
+    --tw-ring-offset-color: hsl(var(--field));
+  }
+
   ::selection {
-    @apply bg-primary/20 text-foreground;
+    background: hsl(var(--sun));
+    color: hsl(var(--sun-foreground));
   }
 }
 
 @layer utilities {
-  .text-gradient {
-    @apply bg-gradient-to-br from-primary via-primary to-secondary bg-clip-text text-transparent;
+  /* Graph paper: used for math. */
+  .paper-grid {
+    background-color: hsl(var(--card));
+    background-image: linear-gradient(to right, hsl(var(--rule)) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--rule)) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
 
-  .bg-brand-gradient {
-    background-image: linear-gradient(135deg, #2563eb 0%, #3b82f6 45%, #10b981 100%);
+  /* Lined paper: used for English. */
+  .paper-ruled {
+    background-color: hsl(var(--card));
+    background-image: linear-gradient(to bottom, transparent 31px, hsl(var(--rule)) 31px);
+    background-size: 100% 32px;
   }
 
-  .bg-soft-radial {
-    background-image: radial-gradient(
-        60% 60% at 20% 0%,
-        rgba(37, 99, 235, 0.14) 0%,
-        transparent 60%
-      ),
-      radial-gradient(50% 60% at 90% 10%, rgba(16, 185, 129, 0.14) 0%, transparent 55%);
+  .link {
+    @apply font-semibold text-primary underline decoration-primary/40 decoration-2 underline-offset-4 transition-colors hover:decoration-primary;
   }
 
-  .container-tight {
-    @apply container max-w-5xl;
-  }
-
-  /* Loading skeleton shimmer. */
   .skeleton {
-    @apply relative overflow-hidden bg-muted;
+    @apply animate-pulse bg-muted;
   }
-  .skeleton::after {
-    @apply absolute inset-0 -translate-x-full animate-shimmer;
-    content: "";
-    background-image: linear-gradient(
-      90deg,
-      transparent 0%,
-      hsl(var(--card) / 0.6) 50%,
-      transparent 100%
-    );
+
+  /* Pen strokes that draw themselves when an answer is picked. */
+  .pen-stroke {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: pen-draw 0.45s ease-out forwards;
+  }
+}
+
+@keyframes pen-draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }

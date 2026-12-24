@@ -1,17 +1,13 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
-import { Reveal } from "@/components/shared/reveal";
-import { Section } from "@/components/shared/section";
 
 export function CtaBand({
-  title = "Ready to get started?",
-  description = "Sign up in under a minute — no cost, ever. We'll follow up to schedule the first lesson.",
-  primaryLabel = "Sign Up — It's Free",
+  title = "Ready when you are",
+  description = "Signing up takes about a minute and costs nothing. We'll write back to set up the first lesson.",
+  primaryLabel = "Sign up free",
   primaryHref = "/register",
-  secondaryLabel = "Become a Volunteer",
-  secondaryHref = "/volunteer",
+  secondaryLabel,
+  secondaryHref,
 }: {
   title?: string;
   description?: string;
@@ -21,29 +17,25 @@ export function CtaBand({
   secondaryHref?: string;
 }) {
   return (
-    <Section>
-      <div className="container">
-        <Reveal className="relative overflow-hidden rounded-3xl border border-border bg-card p-8 text-center shadow-soft sm:p-14">
-          <div className="pointer-events-none absolute inset-0 bg-soft-radial" />
-          <div className="relative mx-auto flex max-w-2xl flex-col items-center">
-            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              {title}
-            </h2>
-            <p className="mt-3 text-muted-foreground sm:text-lg">{description}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild variant="gradient" size="lg">
-                <Link href={primaryHref}>
-                  {primaryLabel}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link href={secondaryHref}>{secondaryLabel}</Link>
-              </Button>
-            </div>
-          </div>
-        </Reveal>
+    <section className="on-field bg-field text-white">
+      <div className="container flex flex-col items-start gap-8 py-16 sm:py-24 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h2 className="max-w-[16ch] font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.015em] sm:text-5xl lg:text-6xl">
+            {title}
+          </h2>
+          <p className="mt-5 max-w-[48ch] text-lg text-white/85">{description}</p>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button asChild variant="sun" size="lg">
+            <Link href={primaryHref}>{primaryLabel}</Link>
+          </Button>
+          {secondaryLabel && secondaryHref ? (
+            <Button asChild variant="field" size="lg">
+              <Link href={secondaryHref}>{secondaryLabel}</Link>
+            </Button>
+          ) : null}
+        </div>
       </div>
-    </Section>
+    </section>
   );
 }

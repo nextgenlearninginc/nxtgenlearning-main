@@ -1,37 +1,43 @@
 import * as React from "react";
-import { Reveal } from "@/components/shared/reveal";
-import { Eyebrow } from "@/components/shared/section";
 import { cn } from "@/lib/utils";
 
+const tones = {
+  plain: "",
+  blue: "on-field bg-field text-white",
+  yellow: "bg-sun text-sun-foreground",
+};
+
 export function PageHeader({
-  eyebrow,
   title,
   description,
+  tone = "plain",
   children,
   className,
 }: {
-  eyebrow?: string;
   title: React.ReactNode;
   description?: React.ReactNode;
+  tone?: keyof typeof tones;
   children?: React.ReactNode;
   className?: string;
 }) {
   return (
-    <section className={cn("relative overflow-hidden", className)}>
-      <div className="pointer-events-none absolute inset-0 bg-soft-radial" />
-      <div className="container relative py-16 sm:py-20">
-        <Reveal className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
-          {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-            {title}
-          </h1>
-          {description ? (
-            <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
-              {description}
-            </p>
-          ) : null}
-          {children}
-        </Reveal>
+    <section className={cn(tones[tone], className)}>
+      <div className="container py-14 sm:py-20">
+        <h1 className="max-w-[17ch] font-display text-[2.75rem] font-extrabold leading-[1] tracking-[-0.02em] sm:text-6xl lg:text-7xl">
+          {title}
+        </h1>
+        {description ? (
+          <p
+            className={cn(
+              "mt-6 max-w-[56ch] text-lg sm:text-xl sm:leading-relaxed",
+              tone === "plain" && "text-muted-foreground",
+              tone === "blue" && "text-white/85"
+            )}
+          >
+            {description}
+          </p>
+        ) : null}
+        {children}
       </div>
     </section>
   );

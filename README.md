@@ -2,30 +2,24 @@
 
 > Empowering the Next Generation Through Free Education.
 
-A production-quality marketing + enrollment website for **NextGen Learning**, a
-nonprofit offering free online Math and English tutoring for elementary and
-middle school students. Built with the Next.js 15 App Router, TypeScript,
-Tailwind CSS, Framer Motion, and shadcn/ui.
+The website for **NextGen Learning**, a student-run initiative offering free
+online Math and English tutoring from kindergarten to Grade 8. Built with the
+Next.js 15 App Router, TypeScript and Tailwind CSS.
 
 ---
 
-## Highlights
+## Design
 
-- **Placement assessments** — two 15-question quizzes (Math & English) that ramp
-  in difficulty, auto-score, and assign one of five levels with a polished
-  results card.
-- **Level carries over** — the assigned level is remembered and pre-fills the
-  registration form.
-- **Multi-step registration** — an animated, validated four-step enrollment flow.
-- **Volunteer recruitment** — benefits section plus a validated application form
-  with a resume-upload placeholder.
-- **Fully responsive, accessible, dark-mode** — skip links, focus-visible rings,
-  reduced-motion support, semantic markup.
-- **SEO + Open Graph** metadata, favicon, web manifest, loading skeletons, and a
-  custom 404.
-- **Backend-ready** — every side effect flows through a single typed service
-  layer, so adding Supabase/Firebase/Clerk/Resend/Google Calendar later means
-  editing one folder.
+- The look comes from schoolwork: ballpoint blue, pencil yellow, graph paper for
+  math, lined paper for English, and a tutor's pen for handwritten notes. All
+  colours are tokens at the top of `src/app/globals.css`, in light and dark.
+- Fonts live in `src/fonts` and are open source (SIL Open Font License):
+  Gabarito (headings), Atkinson Hyperlegible Next (text), Kalam (handwriting).
+- The "Try one" problems on the homepage are in `src/components/home/worksheet.tsx`.
+- Facts, steps, FAQs and values are in `src/lib/data/content.ts`; levels are in
+  `src/lib/data/levels.ts`.
+- `src/components/home/stats.tsx` and `src/components/shared/reveal.tsx` are no
+  longer used and can be deleted.
 
 ## Tech stack
 
@@ -69,7 +63,7 @@ this default can send to *any* inbox, including a personal Gmail.
 ## Hosting for free — Vercel
 
 Vercel is built by the Next.js team and has a generous free tier that's a
-perfect fit for a nonprofit site.
+perfect fit for a volunteer-run site.
 
 1. Push this project to a GitHub repository.
 2. Go to [vercel.com](https://vercel.com) → sign up with GitHub → **Add New

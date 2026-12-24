@@ -16,13 +16,13 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
       aria-valuemax={100}
       aria-valuenow={Math.round(value)}
       className={cn(
-        "relative h-2 w-full overflow-hidden rounded-full bg-muted",
+        "relative h-2 w-full overflow-hidden rounded-sm bg-accent",
         className
       )}
       {...props}
     >
       <div
-        className="h-full rounded-full bg-brand-gradient transition-all duration-500 ease-out"
+        className="h-full bg-primary transition-all duration-300 ease-out"
         style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
       />
     </div>

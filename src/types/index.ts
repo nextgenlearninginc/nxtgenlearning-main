@@ -30,6 +30,10 @@ export type LevelCode =
 export type LevelInfo = {
   code: LevelCode;
   title: string;
+  /** one-word name for tight spaces */
+  short: string;
+  /** what the work looks like at this level */
+  sample: string;
   summary: string;
   /** topics covered at this level */
   focus: string[];

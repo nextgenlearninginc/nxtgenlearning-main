@@ -1,8 +1,9 @@
 import { Hero } from "@/components/home/hero";
 import { Features } from "@/components/home/features";
+import { LevelsSection } from "@/components/home/levels-section";
 import { HowItWorks } from "@/components/home/how-it-works";
-import { Stats } from "@/components/home/stats";
 import { Testimonials } from "@/components/home/testimonials";
+import { VolunteerBand } from "@/components/home/volunteer-band";
 import { CtaBand } from "@/components/shared/cta-band";
 
 export default function HomePage() {
@@ -10,9 +11,10 @@ export default function HomePage() {
     <>
       <Hero />
       <Features />
+      <LevelsSection />
       <HowItWorks />
-      <Stats />
       <Testimonials />
+      <VolunteerBand />
       <CtaBand />
     </>
   );

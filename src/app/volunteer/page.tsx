@@ -1,48 +1,38 @@
 import type { Metadata } from "next";
-import {
-  Award,
-  GraduationCap,
-  HeartHandshake,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import Link from "next/link";
 
 import { PageHeader } from "@/components/shared/page-header";
-import { Reveal, RevealGroup, RevealItem } from "@/components/shared/reveal";
-import { SectionHeading } from "@/components/shared/section";
+import { Section, SectionHeading } from "@/components/shared/section";
+import { Button } from "@/components/ui/button";
 import { VolunteerForm } from "@/components/forms/volunteer-form";
 
 export const metadata: Metadata = {
   title: "Become a Volunteer Tutor",
   description:
-    "Volunteer with NextGen Learning to tutor Math or English online. Gain leadership and teaching experience while making a real community impact.",
+    "Tutor Math or English online with NextGen Learning. For high school and university students, no teaching experience needed.",
 };
 
 const benefits = [
   {
-    icon: Award,
-    title: "Leadership experience",
+    title: "Real responsibility",
     description:
-      "Plan lessons, guide small groups, and build the kind of real responsibility that stands out on applications.",
+      "You plan lessons and lead a small group. That's leadership you can point to on an application.",
   },
   {
-    icon: GraduationCap,
-    title: "Real teaching practice",
+    title: "Practice explaining things",
     description:
-      "Sharpen how you explain, coach, and adapt to a learner's pace — skills that carry into any future classroom or workplace.",
+      "Coaching someone at their own pace is a skill you'll use in any classroom or job.",
   },
   {
-    icon: HeartHandshake,
-    title: "Community impact",
-    description:
-      "Help a student gain confidence and close gaps. Your time directly changes how a child sees learning.",
+    title: "A student who gets it",
+    description: "Your hour a week can change how a kid feels about school.",
   },
 ];
 
 const perks = [
-  "Flexible weekly schedule that fits around school",
-  "Training and lesson resources provided",
-  "Supportive coordinator and tutor community",
+  "A weekly schedule that fits around your own classes",
+  "Training and lesson resources",
+  "A coordinator and other tutors to ask for help",
   "A reference letter after consistent service",
 ];
 
@@ -50,73 +40,55 @@ export default function VolunteerPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Join the team"
-        title="Become a Volunteer Tutor"
-        description="Share what you know and change a student’s trajectory. Our volunteers are high schoolers and university students who tutor Math and English online — no teaching experience required."
-      />
+        tone="yellow"
+        title="Teach what you're good at"
+        description="Tutor math or English online to kids from kindergarten to Grade 8. It's open to high school and university students, and you don't need teaching experience."
+      >
+        <Button asChild variant="ink" size="lg" className="mt-8">
+          <Link href="#apply">Apply to volunteer</Link>
+        </Button>
+      </PageHeader>
 
-      {/* Benefits */}
-      <section className="pb-8">
-        <div className="container">
-          <RevealGroup className="grid gap-6 md:grid-cols-3">
-            {benefits.map((b) => {
-              const Icon = b.icon;
-              return (
-                <RevealItem key={b.title}>
-                  <div className="h-full rounded-3xl border border-border bg-card p-7 shadow-soft transition-shadow hover:shadow-lift">
-                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                      <Icon className="h-6 w-6" />
-                    </span>
-                    <h3 className="mt-5 font-display text-lg font-bold">
-                      {b.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                      {b.description}
-                    </p>
-                  </div>
-                </RevealItem>
-              );
-            })}
-          </RevealGroup>
-        </div>
-      </section>
-
-      {/* Perks strip */}
-      <section className="py-12">
-        <div className="container">
-          <Reveal className="rounded-3xl border border-border bg-muted/40 p-8 sm:p-10">
-            <div className="flex items-center gap-2 text-secondary">
-              <Sparkles className="h-5 w-5" />
-              <span className="text-sm font-semibold uppercase tracking-wide">
-                What you get
-              </span>
-            </div>
-            <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+      <Section>
+        <div className="container grid gap-14 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
+          <div>
+            <SectionHeading title="Why people do it" />
+            <dl className="mt-8">
+              {benefits.map((b) => (
+                <div
+                  key={b.title}
+                  className="border-t border-border py-5 first:border-t-2 first:border-foreground"
+                >
+                  <dt className="font-display text-2xl font-bold">{b.title}</dt>
+                  <dd className="mt-1 max-w-[54ch] text-lg text-muted-foreground">
+                    {b.description}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="paper-ruled relative self-start border border-border px-6 pb-8 pl-14 pt-8 before:absolute before:inset-y-0 before:left-10 before:w-0.5 before:bg-pen/50">
+            <h2 className="font-display text-2xl font-bold leading-8">What you get</h2>
+            <ul className="mt-0 font-hand text-xl leading-8">
               {perks.map((perk) => (
-                <li key={perk} className="flex items-start gap-3">
-                  <Users className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                  <span className="text-sm text-muted-foreground">{perk}</span>
+                <li key={perk} className="pt-8">
+                  {perk}
                 </li>
               ))}
             </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Application form */}
-      <section className="pb-24 pt-4">
-        <div className="container">
-          <SectionHeading
-            eyebrow="Application"
-            title="Apply to volunteer"
-            description="Fill out the form below — it takes about five minutes. We’ll follow up with next steps."
-            className="mx-auto mb-10"
-          />
-          <div className="mx-auto max-w-2xl">
-            <VolunteerForm />
           </div>
         </div>
-      </section>
+      </Section>
+
+      <Section id="apply" className="scroll-mt-16 bg-muted">
+        <div className="container grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
+          <SectionHeading
+            title="Apply"
+            description="It takes about five minutes. We'll email you with next steps, including a short onboarding call."
+          />
+          <VolunteerForm />
+        </div>
+      </Section>
     </>
   );
 }

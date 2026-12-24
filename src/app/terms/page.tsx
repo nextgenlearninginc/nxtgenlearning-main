@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 
-import { PageHeader } from "@/components/shared/page-header";
-import { Reveal } from "@/components/shared/reveal";
-import { siteConfig } from "@/lib/site";
+import { LegalPage, type LegalSection } from "@/components/shared/legal-page";
 
+// This text started as a template. Have someone qualified review it.
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
     "The terms that govern participation in NextGen Learning’s free tutoring programs and volunteer opportunities.",
 };
 
-const sections: { heading: string; body: string[] }[] = [
+const sections: LegalSection[] = [
   {
     heading: "1. Acceptance of Terms",
     body: [
@@ -69,57 +68,11 @@ const sections: { heading: string; body: string[] }[] = [
 
 export default function TermsPage() {
   return (
-    <>
-      <PageHeader
-        eyebrow="Legal"
-        title="Terms of Service"
-        description="The basics of participating in our free tutoring programs and volunteer community."
-      />
-
-      <section className="pb-24">
-        <div className="container">
-          <Reveal className="mx-auto max-w-3xl">
-            <p className="text-sm text-muted-foreground">
-              Last updated: January 1, 2026
-            </p>
-
-            <div className="mt-10 space-y-10">
-              {sections.map((section) => (
-                <div key={section.heading}>
-                  <h2 className="font-display text-xl font-bold tracking-tight">
-                    {section.heading}
-                  </h2>
-                  <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-muted-foreground">
-                    {section.body.map((paragraph, i) => (
-                      <p key={i}>{paragraph}</p>
-                    ))}
-                  </div>
-                </div>
-              ))}
-
-              <div className="rounded-2xl border border-border bg-muted/40 p-6">
-                <h2 className="font-display text-lg font-bold">Questions?</h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Reach us any time at{" "}
-                  <a
-                    href={`mailto:${siteConfig.email}`}
-                    className="font-medium text-primary underline-offset-4 hover:underline"
-                  >
-                    {siteConfig.email}
-                  </a>
-                  .
-                </p>
-              </div>
-
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                This document is provided as a starting template for a nonprofit
-                website and does not constitute legal advice. Please have counsel
-                review it before launch.
-              </p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-    </>
+    <LegalPage
+      title="Terms of service"
+      description="The basics of taking part in our free tutoring programs and volunteer community."
+      updated="January 1, 2026"
+      sections={sections}
+    />
   );
 }

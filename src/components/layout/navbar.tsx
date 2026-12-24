@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -15,120 +14,97 @@ import { ThemeToggle } from "@/components/theme-toggle";
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
-  const [scrolled, setScrolled] = React.useState(false);
 
+  // Close the mobile menu on route change and on Escape.
+  React.useEffect(() => setOpen(false), [pathname]);
   React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
-  // Close the mobile menu on route change.
-  React.useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isActive = (href: string) => pathname.startsWith(href);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-300",
-        scrolled
-          ? "border-b border-border bg-background/80 backdrop-blur-lg supports-[backdrop-filter]:bg-background/70"
-          : "border-b border-transparent bg-transparent"
-      )}
-    >
+    <header className="sticky top-0 z-50 border-b border-border bg-background">
       <nav
-        className="container flex h-16 items-center justify-between gap-4"
+        className="container flex h-[4.5rem] items-center justify-between gap-3"
         aria-label="Primary"
       >
         <Logo />
 
-        {/* Desktop nav */}
         <ul className="hidden items-center gap-1 lg:flex">
           {mainNav.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
-                  "relative rounded-full px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
-                  isActive(item.href) && "text-foreground"
+                  "flex h-11 items-center rounded-md px-3.5 font-semibold transition-colors hover:bg-accent",
+                  isActive(item.href) &&
+                    "underline decoration-sun decoration-[3px] underline-offset-[7px]"
                 )}
               >
                 {item.label}
-                {isActive(item.href) ? (
-                  <motion.span
-                    layoutId="nav-active"
-                    className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-brand-gradient"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                ) : null}
               </Link>
             </li>
           ))}
         </ul>
 
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          {/* Sign Up is always visible, on every screen size — it's the
-              site's primary call to action and must never be hidden behind
-              the mobile menu. */}
-          <Button asChild variant="gradient" size="lg" className="px-3.5 sm:px-6">
+        <div className="flex items-center gap-1.5">
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
+          {/* Always visible at every size: it's the main thing to do here. */}
+          <Button asChild className="px-4 sm:px-5">
             <Link href="/register">
-              <span className="hidden sm:inline">Sign Up — It&apos;s Free</span>
-              <span className="sm:hidden">Sign Up</span>
+              <span className="sm:hidden">Sign up</span>
+              <span className="hidden sm:inline">Sign up free</span>
             </Link>
           </Button>
-
-          {/* Mobile toggle */}
           <Button
-            variant="outline"
+            variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="-mr-2 lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {open ? <X className="!size-6" /> : <Menu className="!size-6" />}
           </Button>
         </div>
       </nav>
 
-      {/* Mobile menu */}
-      <AnimatePresence>
-        {open ? (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: "easeInOut" }}
-            className="overflow-hidden border-b border-border bg-background/95 backdrop-blur-lg lg:hidden"
-          >
-            <ul className="container flex flex-col gap-1 py-4">
-              {mainNav.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={cn(
-                      "flex rounded-xl px-4 py-3 text-base font-medium transition-colors hover:bg-muted",
-                      isActive(item.href)
-                        ? "bg-muted text-foreground"
-                        : "text-muted-foreground"
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-              {/* Sign Up is not repeated here — it's already always visible
-                  in the header bar above, on every screen size. */}
-            </ul>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      {open ? (
+        <div
+          id="mobile-menu"
+          className="absolute inset-x-0 top-full border-b border-border bg-background lg:hidden"
+        >
+          <ul className="container pb-5 pt-1">
+            {mainNav.map((item) => (
+              <li key={item.href} className="border-b border-rule">
+                <Link
+                  href={item.href}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "flex py-3.5 font-display text-2xl font-bold",
+                    isActive(item.href) && "text-primary"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            <li className="flex items-center justify-between pt-3 text-muted-foreground sm:hidden">
+              Light or dark
+              <ThemeToggle />
+            </li>
+          </ul>
+        </div>
+      ) : null}
     </header>
   );
 }

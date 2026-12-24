@@ -1,120 +1,46 @@
 import type { Metadata } from "next";
-import { Mail, MessageSquare, MapPin, ShieldAlert } from "lucide-react";
 
-import { PageHeader } from "@/components/shared/page-header";
-import { Section } from "@/components/shared/section";
-import { Reveal } from "@/components/shared/reveal";
-import { Card } from "@/components/ui/card";
 import { ContactForm } from "@/components/forms/contact-form";
 import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Get in touch with the NextGen Learning team. Questions about enrolling, volunteering, or partnering — we're here to help.",
+    "Get in touch with NextGen Learning about signing up, volunteering, partnering, or a safety concern.",
 };
 
 export default function ContactPage() {
   return (
-    <>
-      <PageHeader
-        eyebrow="Contact"
-        title="We'd love to hear from you."
-        description="Questions about enrolling, volunteering, or partnering with us? Send a message and we'll reply within one business day."
-      />
-
-      <Section className="pt-4">
-        <div className="container grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-          {/* Left: info */}
-          <Reveal className="space-y-6">
-            <Card className="p-6">
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Mail className="h-5 w-5" />
-              </span>
-              <h2 className="mt-4 font-display text-lg font-semibold">Email us</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                For general questions and enrollment help.
-              </p>
-              <a
-                href={`mailto:${siteConfig.email}`}
-                className="mt-2 inline-block text-sm font-medium text-primary hover:underline"
-              >
-                {siteConfig.email}
-              </a>
-            </Card>
-
-            <Card className="p-6">
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-secondary/10 text-secondary">
-                <MessageSquare className="h-5 w-5" />
-              </span>
-              <h2 className="mt-4 font-display text-lg font-semibold">
-                Volunteer & partnerships
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Want to tutor or bring NextGen to your community?
-              </p>
-              <a
-                href={`mailto:${siteConfig.supportEmail}`}
-                className="mt-2 inline-block text-sm font-medium text-primary hover:underline"
-              >
-                {siteConfig.supportEmail}
-              </a>
-            </Card>
-
-            <Card className="p-6">
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
-                <ShieldAlert className="h-5 w-5" />
-              </span>
-              <h2 className="mt-4 font-display text-lg font-semibold">
-                Report a safety concern
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Something about a session or volunteer didn&apos;t feel right?
-                Tell us — we treat these as a priority.
-              </p>
-              <a
-                href={`mailto:${siteConfig.safetyEmail}`}
-                className="mt-2 inline-block text-sm font-medium text-primary hover:underline"
-              >
+    <section className="py-14 sm:py-20">
+      <div className="container grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-20">
+        <div>
+          <h1 className="font-display text-[2.75rem] font-extrabold leading-none tracking-[-0.02em] sm:text-6xl">
+            Talk to us
+          </h1>
+          <p className="mt-6 max-w-[44ch] text-lg text-muted-foreground">
+            Ask about signing up, volunteering, or bringing NextGen to your
+            school, library or community group. We reply within one business day.
+          </p>
+          <p className="mt-6 text-lg">
+            Prefer email? Write to{" "}
+            <a href={`mailto:${siteConfig.email}`} className="link break-words">
+              {siteConfig.email}
+            </a>
+          </p>
+          <div className="mt-10 max-w-[30rem] border-l-4 border-pen py-1 pl-5">
+            <h2 className="font-display text-xl font-bold">Report a safety concern</h2>
+            <p className="mt-1 text-muted-foreground">
+              Something about a session or a volunteer didn&apos;t feel right?
+              Email{" "}
+              <a href={`mailto:${siteConfig.safetyEmail}?subject=Safety%20concern`} className="link break-words">
                 {siteConfig.safetyEmail}
               </a>
-            </Card>
-          </Reveal>
-
-          {/* Right: form */}
-          <Reveal from="left">
-            <Card className="p-6 sm:p-8">
-              <h2 className="font-display text-xl font-bold">Send a message</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Fill out the form and we'll be in touch shortly.
-              </p>
-              <div className="mt-6">
-                <ContactForm />
-              </div>
-            </Card>
-          </Reveal>
+              . We treat these as a priority.
+            </p>
+          </div>
         </div>
-      </Section>
-
-      {/* Map placeholder */}
-      <Section className="pt-0">
-        <div className="container">
-          <Reveal className="relative flex h-72 items-center justify-center overflow-hidden rounded-3xl border border-border bg-muted/40">
-            <div className="pointer-events-none absolute inset-0 bg-grid-slate [background-size:40px_40px] opacity-70" />
-            <div className="relative flex flex-col items-center text-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-soft">
-                <MapPin className="h-6 w-6" />
-              </span>
-              <p className="mt-3 font-display font-semibold">
-                We're fully remote — and everywhere our students are.
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Map integration placeholder (Google Maps / Mapbox)
-              </p>
-            </div>
-          </Reveal>
-        </div>
-      </Section>
-    </>
+        <ContactForm />
+      </div>
+    </section>
   );
 }
